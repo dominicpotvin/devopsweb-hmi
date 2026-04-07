@@ -1,0 +1,13 @@
+{
+  "name": "devopsweb-hmi-server",
+  "version": "0.1.0",
+  "description": "Serveur WebSocket simulant un PLC pour le HMI CNC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev":   "node --watch server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
