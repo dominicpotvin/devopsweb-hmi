@@ -10,7 +10,8 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 
-const WS_URL        = 'ws://localhost:8080'
+const WS_URL = import.meta.env.VITE_WS_URL ||
+  `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws`
 const RECONNECT_MS  = [1000, 2000, 5000, 10000]   // délais croissants
 
 export function useWebSocket({ onMessage }) {

@@ -19,9 +19,9 @@ function timestamp() {
   })
 }
 
-function buildInitialDevices() {
+function buildInit(comps) {
   const devices = {}
-  Object.values(COMPONENTS).forEach((comp) => {
+  Object.values(comps).forEach((comp) => {
     const sim = comp.simulate.ok
     devices[comp.id] = {
       state:   'ok',
@@ -31,9 +31,9 @@ function buildInitialDevices() {
   return devices
 }
 
-function buildInitialHistory() {
+function buildHist(comps) {
   const history = {}
-  Object.values(COMPONENTS).forEach((comp) => {
+  Object.values(comps).forEach((comp) => {
     history[comp.id] = {}
     comp.metrics.forEach((m) => {
       history[comp.id][m.key] = []
@@ -42,11 +42,12 @@ function buildInitialHistory() {
   return history
 }
 
-export function useMachineData() {
-  const [devices, setDevices]   = useState(buildInitialDevices)
-  const [history, setHistory]   = useState(buildInitialHistory)
+export function useMachineData(componentsConfig) {
+  const COMPS = componentsConfig || COMPONENTS
+  const [devices, setDevices]   = useState(() => buildInit(COMPS))
+  const [history, setHistory]   = useState(() => buildHist(COMPS))
   const [logs,    setLogs]      = useState(() =>
-    Object.values(COMPONENTS).map((comp) => ({
+    Object.values(COMPS).map((comp) => ({
       id:       Date.now() + comp.id,
       time:     timestamp(),
       msg:      comp.logMessages.ok,
@@ -65,7 +66,7 @@ export function useMachineData() {
         const next = { ...prev }
         const historyUpdates = {}
 
-        Object.values(COMPONENTS).forEach((comp) => {
+        Object.values(COMPS).forEach((comp) => {
           const currentState = prev[comp.id].state
           const sim          = comp.simulate[currentState]
           const newMetrics   = Object.fromEntries(
@@ -78,7 +79,7 @@ export function useMachineData() {
         // Mise à jour de l'historique (hors setDevices pour rester propre)
         setHistory((prevHistory) => {
           const nextHistory = { ...prevHistory }
-          Object.values(COMPONENTS).forEach((comp) => {
+          Object.values(COMPS).forEach((comp) => {
             nextHistory[comp.id] = { ...prevHistory[comp.id] }
             comp.metrics.forEach((m) => {
               const val  = historyUpdates[comp.id]?.[m.key]
@@ -98,7 +99,7 @@ export function useMachineData() {
 
   // ─── Changer l'état d'un composant ────────────────────────────────────────
   const setDeviceState = useCallback((deviceId, newState) => {
-    const comp = COMPONENTS[deviceId]
+    const comp = COMPS[deviceId]
     if (!comp) return
     if (devicesRef.current[deviceId]?.state === newState) return
 

@@ -6,7 +6,7 @@
  */
 
 import React from 'react'
-import { COMPONENTS } from '../data/machineConfig'
+import { COMPONENTS as DEFAULT_COMPS } from '../data/machineConfig'
 
 const STATES = [
   { state: 'ok',    label: '▶  Normal',  style: { active: { bg: '#0d2818', color: '#3fb950', border: '#238636' } } },
@@ -14,9 +14,10 @@ const STATES = [
   { state: 'fault', label: '✕  Fault',   style: { active: { bg: '#2d0a0a', color: '#f85149', border: '#da3633' } } },
 ]
 
-const TYPE_ICON = { motor: '⚙', conveyor: '▶▶' }
+const TYPE_ICON = { motor: '⚙', conveyor: '▶▶', saw: '◎', feeder: '⇥' }
 
-export default function SimulatorPanelV2({ devices, onStateChange }) {
+export default function SimulatorPanelV2({ devices, onStateChange, components }) {
+  const COMPS = components || DEFAULT_COMPS
   return (
     <div style={{
       background: '#0d1117', border: '1px solid #21262d',
@@ -27,7 +28,7 @@ export default function SimulatorPanelV2({ devices, onStateChange }) {
         Simulateur
       </span>
 
-      {Object.values(COMPONENTS).map((comp) => {
+      {Object.values(COMPS).map((comp) => {
         const currentState = devices[comp.id]?.state ?? 'ok'
         return (
           <div key={comp.id}>

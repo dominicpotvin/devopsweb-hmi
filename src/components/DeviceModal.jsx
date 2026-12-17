@@ -12,7 +12,7 @@
  */
 
 import React, { useEffect } from 'react'
-import { COMPONENTS, getMetricColor, STATE_COLORS } from '../data/machineConfig'
+import { COMPONENTS as DEFAULT_COMPS, getMetricColor, STATE_COLORS } from '../data/machineConfig'
 
 const BADGE = {
   ok:    { label: 'NORMAL',  bg: '#0d2818', color: '#3fb950', border: '#238636' },
@@ -20,7 +20,7 @@ const BADGE = {
   fault: { label: 'FAULT',   bg: '#2d0a0a', color: '#f85149', border: '#da3633' },
 }
 
-const TYPE_ICON = { motor: '⚙', conveyor: '▶▶' }
+const TYPE_ICON = { motor: '⚙', conveyor: '▶▶', saw: '◎', feeder: '⇥' }
 const STATE_COLOR = { ok: '#3fb950', warn: '#d29922', fault: '#f85149' }
 
 // ── Mini SVG representant le composant ────────────────────────────────────────
@@ -54,11 +54,35 @@ function ComponentIcon({ type, state }) {
       </svg>
     )
   }
+  if (type === 'saw') {
+    return (
+      <svg viewBox="0 0 60 60" style={{ width: 60, height: 60 }}>
+        <circle cx="30" cy="30" r="20" fill={c.bodyFill} stroke={c.bodyStroke} strokeWidth="1.5" />
+        <circle cx="30" cy="30" r="4" fill="#161b22" stroke={c.bodyStroke} strokeWidth="1" />
+        {[0,45,90,135,180,225,270,315].map((a,i) => {
+          const r1 = 14, r2 = 20, rad = a * Math.PI / 180
+          return <line key={i} x1={30+r1*Math.cos(rad)} y1={30+r1*Math.sin(rad)} x2={30+r2*Math.cos(rad)} y2={30+r2*Math.sin(rad)} stroke={c.bodyStroke} strokeWidth="1" />
+        })}
+        <circle cx="14" cy="14" r="3" fill={c.led} />
+      </svg>
+    )
+  }
+  if (type === 'feeder') {
+    return (
+      <svg viewBox="0 0 60 60" style={{ width: 60, height: 60 }}>
+        <rect x="8" y="18" width="44" height="24" rx="3" fill={c.bodyFill} stroke={c.bodyStroke} strokeWidth="1.5" />
+        <path d="M40 24 L50 30 L40 36" fill="none" stroke={c.bodyStroke} strokeWidth="1.5" />
+        <rect x="14" y="26" width="20" height="8" rx="1" fill="#161b22" stroke={c.bodyStroke} strokeWidth="0.8" />
+        <circle cx="12" cy="21" r="3" fill={c.led} />
+      </svg>
+    )
+  }
   return null
 }
 
-export default function DeviceModal({ deviceId, devices, logs, onClose }) {
-  const comp   = deviceId ? COMPONENTS[deviceId] : null
+export default function DeviceModal({ deviceId, devices, logs, onClose, components }) {
+  const COMPS  = components || DEFAULT_COMPS
+  const comp   = deviceId ? COMPS[deviceId] : null
   const device = deviceId ? devices[deviceId]    : null
 
   // Fermeture par Escape
@@ -164,7 +188,7 @@ export default function DeviceModal({ deviceId, devices, logs, onClose }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {comp.metrics.map((m) => {
               const value = device.metrics?.[m.key] ?? 0
-              const color = getMetricColor(comp.id, m.key, value)
+              const color = getMetricColor(comp.id, m.key, value, COMPS)
               const isAlert = color !== '#e6edf3'
               return (
                 <div key={m.key} style={{

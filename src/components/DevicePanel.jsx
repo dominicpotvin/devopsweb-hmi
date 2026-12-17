@@ -11,7 +11,7 @@
  */
 
 import React, { useState } from 'react'
-import { COMPONENTS, getMetricColor } from '../data/machineConfig'
+import { COMPONENTS as DEFAULT_COMPS, getMetricColor } from '../data/machineConfig'
 import Sparkline from './Sparkline'
 
 const BADGE = {
@@ -20,23 +20,18 @@ const BADGE = {
   fault: { label: 'FAULT',   bg: '#2d0a0a', color: '#f85149', border: '#da3633' },
 }
 
-const TYPE_ICON = { motor: '⚙', conveyor: '▶▶' }
+const TYPE_ICON = { motor: '⚙', conveyor: '▶▶', saw: '◎', feeder: '⇥' }
 
-// Métriques à afficher en sparkline (les plus pertinentes visuellement)
-const SPARKLINE_METRICS = {
-  'MTR-01':  'temp',
-  'CONV-IN': 'temp',
-}
-
-export default function DevicePanel({ deviceId, state, metrics, history }) {
-  const comp = COMPONENTS[deviceId]
+export default function DevicePanel({ deviceId, state, metrics, history, components }) {
+  const COMPS = components || DEFAULT_COMPS
+  const comp = COMPS[deviceId]
   if (!comp) return null
 
   const b = BADGE[state]
-  const sparkMetricKey = SPARKLINE_METRICS[deviceId]
+  const sparkMetricKey = comp.sparkMetric
   const sparkMetric    = comp.metrics.find((m) => m.key === sparkMetricKey)
   const sparkHistory   = history?.[deviceId]?.[sparkMetricKey] ?? []
-  const sparkColor     = getMetricColor(deviceId, sparkMetricKey, metrics?.[sparkMetricKey] ?? 0)
+  const sparkColor     = getMetricColor(deviceId, sparkMetricKey, metrics?.[sparkMetricKey] ?? 0, COMPS)
 
   return (
     <div style={{
@@ -77,7 +72,7 @@ export default function DevicePanel({ deviceId, state, metrics, history }) {
       {/* Métriques */}
       {comp.metrics.map((m) => {
         const value = metrics?.[m.key] ?? 0
-        const color = getMetricColor(comp.id, m.key, value)
+        const color = getMetricColor(comp.id, m.key, value, COMPS)
         return (
           <div key={m.key} style={{
             display: 'flex', justifyContent: 'space-between',

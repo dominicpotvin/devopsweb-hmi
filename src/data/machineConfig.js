@@ -27,6 +27,7 @@ export const COMPONENTS = {
     id:    'MTR-01',
     label: 'Broche',
     type:  'motor',
+    sparkMetric: 'temp',
     thresholds: {
       temp:    { warn: 70,  fault: 95  },
       current: { warn: 6.0, fault: 8.5 },
@@ -56,6 +57,7 @@ export const COMPONENTS = {
     id:    'CONV-IN',
     label: 'Convoyeur entrée',
     type:  'conveyor',
+    sparkMetric: 'temp',
     thresholds: {
       speed:    { warnLow: 5  },
       current:  { warn: 3.5, fault: 5.0 },
@@ -81,8 +83,8 @@ export const COMPONENTS = {
 }
 
 // ─── Helper : évaluer les seuils ──────────────────────────────────────────────
-export function getMetricColor(componentId, metricKey, value) {
-  const comp = COMPONENTS[componentId]
+export function getMetricColor(componentId, metricKey, value, componentsConfig = COMPONENTS) {
+  const comp = componentsConfig[componentId]
   if (!comp) return '#e6edf3'
   const t = comp.thresholds[metricKey]
   if (!t) return '#e6edf3'
